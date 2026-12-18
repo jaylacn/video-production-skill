@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+第*期/
+素材/
+*.mp4
+*.mov
+*.m4a
+*.wav
+*.mp3

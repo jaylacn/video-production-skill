@@ -1,0 +1,833 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__EPISODE__选片台</title><style>
+:root{color-scheme:light;--ink:#202f34;--muted:#53666e;--paper:#fff;--ground:#edf1f2;--line:#d4dee1;--accent:#185d50;--tint:#e7f1ed;--warning:#85581b;--warning-tint:#fff3d9;--monitor:#182529;--radius:12px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink)}
+button,input,select,textarea{font:inherit}
+button,a,input,select,textarea{outline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #168270}
+button{cursor:pointer;border:0;border-radius:7px;padding:10px 16px;min-height:42px;background:transparent;color:inherit;line-height:1.4}
+button:hover{background:#e0e9e8}
+button:disabled{cursor:not-allowed;opacity:.5}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1{font-size:28px;line-height:1.3;font-weight:650;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:15px;font-weight:650}
+h3{font-size:13px;font-weight:650}
+.quiet{font-size:12px;color:var(--muted)}
+.primary{background:var(--accent);color:#fff}
+.primary:hover{background:#114a40}
+.secondary{background:#e7eeed;color:var(--accent)}
+.subtle{color:var(--muted)}
+.topbar{display:flex;gap:24px;align-items:center;min-height:76px;padding:12px 32px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:12px;align-items:center;font-size:17px;font-weight:650;white-space:nowrap}
+.brand svg{color:var(--accent)}
+.actions{display:flex;gap:8px;margin-left:auto;align-items:center}
+main{max-width:1700px;margin:auto;padding:26px 32px 18px}
+.project-head{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:24px}
+.project-head p{margin-top:6px;color:var(--muted);font-size:13px}
+.project-meta{display:flex;gap:8px;flex-wrap:wrap}
+.project-meta span{padding:4px 10px;border:1px solid var(--line);border-radius:5px;font-size:12px;white-space:nowrap}
+.project-meta span:empty{display:none}
+.notice{background:var(--warning-tint);color:#694618;padding:12px 18px;margin-bottom:16px;border-radius:7px}
+.workspace{display:grid;grid-template-columns:248px minmax(300px,1fr) 258px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;align-items:start}
+.rundown{padding:22px 0;align-self:stretch;border-right:1px solid var(--line)}
+.panel-heading{display:flex;justify-content:space-between;padding:0 20px;align-items:center}
+.panel-heading span{font-size:12px;color:var(--muted)}
+.filter-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+select{margin:16px 20px;width:calc(100% - 40px);padding:7px 10px;background:#f7f9fa;color:var(--ink);border:1px solid var(--line);border-radius:6px;min-height:38px}
+.beat-button{display:block;width:100%;border-radius:0;text-align:left;padding:16px 20px;border-top:1px solid #edf1f2}
+.beat-button[aria-current="true"]{background:var(--tint);box-shadow:inset 0 0 0 1px #d1e4db}
+.beat-button .beat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.beat-button .beat-index{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.beat-button strong{font-size:14px;font-weight:600}
+.beat-button .beat-snippet{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px;font-size:12px;line-height:1.65;color:var(--muted)}
+.beat-state{font-size:11px;color:var(--accent)}
+.beat-state.warning{color:var(--warning)}
+.rail-foot{padding:24px 20px 0;font-size:12px;line-height:1.8;color:var(--muted)}
+.screen{padding:24px;min-width:0}
+.speech-heading{display:flex;gap:12px;align-items:center}
+.time{font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;color:var(--muted)}
+.route{font-size:12px;color:var(--accent)}
+.stepper{margin-left:auto;display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px}
+.stepper button{padding:4px 10px;min-height:32px}
+.screen blockquote{margin:12px 0 20px;font-size:20px;line-height:1.65;font-weight:500;max-width:42ch}
+.viewer{position:relative;aspect-ratio:16/9;background:var(--monitor);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.viewer video{width:100%;height:100%;object-fit:contain;background:var(--monitor)}
+.viewer .empty-view{max-width:400px;text-align:center;padding:32px;color:#eaf0ef}
+.empty-view .empty-mark{display:block;font-size:52px;line-height:1.2;font-weight:500;margin-bottom:20px;color:#c2d7d0}
+.empty-view h3{font-size:20px;margin-bottom:12px}
+.empty-view p{font-size:14px;color:#c4d1d4}
+.video-message{font-size:12px;color:var(--muted);padding-top:8px;min-height:28px}
+.candidate-detail{display:flex;justify-content:space-between;gap:16px;align-items:start;margin-top:6px}
+.candidate-detail strong{font-size:14px;line-height:1.5;display:block}
+.candidate-detail p{font-size:12px;color:var(--muted);margin-top:6px}
+.candidate-detail a{font-size:12px;white-space:nowrap}
+.candidate-heading{margin:26px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.candidates{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-inline:contain;padding-bottom:8px}
+.candidate{width:164px;min-width:164px;padding:0;border-radius:7px;overflow:hidden;text-align:left;background:#f4f7f7;border:2px solid transparent}
+.candidate[aria-pressed="true"]{border-color:var(--accent);background:var(--tint)}
+.candidate img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#dce4e5}
+.candidate .thumb-fallback{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;font-size:12px;background:#dce4e5}
+.candidate .candidate-text{padding:9px 10px;display:block;font-size:12px;line-height:1.5}
+.candidate .candidate-text strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500}
+.candidate small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
+.selection-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.inspector{padding:24px 20px;border-left:1px solid var(--line);align-self:stretch;background:#fafbfb}
+.inspector>h2{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.inspector h3{margin:24px 0 8px}
+.inspector p{font-size:13px;color:var(--muted);line-height:1.8;overflow-wrap:anywhere}
+.inspector .intent{font-size:18px;color:var(--ink);line-height:1.5;margin-top:18px;font-weight:600}
+.status-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:11px;padding:3px 7px;background:var(--tint);color:var(--accent);border-radius:4px}
+.tag.warning{background:var(--warning-tint);color:var(--warning)}
+.trim-fields{display:flex;gap:8px;margin-bottom:10px}
+.trim-fields label{font-size:11px;color:var(--muted);width:50%}
+.trim-fields input{width:100%;border:1px solid var(--line);border-radius:5px;background:#fff;padding:8px;color:var(--ink);margin-top:4px}
+.inspector .quiet{font-size:11px;margin-top:10px}
+.speech-audio{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:20px;margin-top:28px;font-size:12px;color:var(--ink)}
+.speech-audio svg{color:var(--accent)}
+.speech-audio small{color:var(--muted)}
+.timeline-section{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px}
+.timeline-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+.timeline{display:flex;gap:3px;min-height:60px;overflow-x:auto}
+.timeline button{min-width:64px;padding:9px 8px;font-size:12px;border-radius:4px;border:2px solid transparent;text-align:left;overflow:hidden;background:#e5e9eb}
+.timeline button.stock{background:#d9ece3;color:#194e40}
+.timeline button.evidence,.timeline button.graphic{background:var(--warning-tint);color:#704913}
+.timeline button[aria-current="true"]{border-color:var(--accent)}
+.timeline button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timeline button small{font-size:10px;font-variant-numeric:tabular-nums;color:inherit}
+.legend{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:11px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend #coverage{margin-left:auto}
+.dot{width:8px;height:8px;border-radius:2px;background:#d9ece3}
+.dot.host{background:#c6d0d5}
+.dot.evidence{background:#eac787}
+footer{display:flex;justify-content:space-between;gap:20px;font-size:11px;color:var(--muted);padding:16px 2px}
+footer a{color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:14px;width:min(560px,90vw);padding:30px;color:var(--ink);box-shadow:0 18px 70px #122c3430}
+dialog::backdrop{background:#13292b80}
+dialog h2{font-size:22px;margin-bottom:15px}
+dialog p{color:var(--muted);line-height:1.8;margin-bottom:18px}
+dialog label{font-size:13px;display:block;margin-bottom:10px}
+dialog textarea{display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;resize:vertical;line-height:1.7;color:var(--ink);margin-bottom:16px}
+.dialog-close{float:right;padding:0 8px;font-size:22px}
+.empty-list{padding:20px;font-size:13px;color:var(--muted)}
+[hidden]{display:none!important}
+
+@media(min-width:1500px){.workspace{grid-template-columns:280px minmax(300px,1fr) 290px}
+.screen{padding:28px 32px}
+.viewer{max-height:470px}
+.screen blockquote{font-size:23px}
+}
+
+@media(max-width:1150px){.workspace{grid-template-columns:214px minmax(300px,1fr)}
+.inspector{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
+.inspector>h2,.inspector>.intent,.inspector>#candidate-notes,.inspector>#trim-editor,.speech-audio{grid-column:1/-1}
+.inspector>h3{margin:0}
+.inspector>p{margin:0}
+.topbar{gap:12px;padding:12px 20px}
+main{padding:22px 20px}
+.project-meta{max-width:250px;justify-content:flex-end}
+.topbar>#save-status{display:inline;color:#9b3f28;font-weight:600}
+}
+
+@media(max-width:680px){.topbar{align-items:flex-start;flex-direction:column;padding:16px;gap:12px}
+.actions{margin-left:0;width:100%;gap:5px;flex-wrap:wrap}
+.actions button{font-size:12px;padding:8px 10px}
+.brand{font-size:16px}
+main{padding:20px 12px}
+.project-head{display:block;margin-bottom:18px}
+h1{font-size:24px}
+.project-meta{max-width:none;justify-content:flex-start;margin-top:12px}
+.workspace{display:flex;flex-direction:column}
+.rundown{width:100%;border-right:0;padding:16px 0 0}
+.panel-heading{padding:0 16px}
+.rundown select{width:calc(100% - 32px);margin:12px 16px}
+.rundown nav{display:flex;overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.beat-button{width:185px;min-width:185px;padding:13px 16px;border-top:0;border-right:1px solid var(--line)}
+.beat-button .beat-snippet{display:none}
+.rail-foot{display:none}
+.screen{width:100%;padding:18px 16px}
+.screen blockquote{font-size:18px;line-height:1.6}
+.viewer{border-radius:6px}
+.viewer .empty-view{padding:20px}
+.empty-view .empty-mark{font-size:30px;margin-bottom:12px}
+.empty-view h3{font-size:18px}
+.empty-view p{font-size:12px}
+.candidate-detail{flex-direction:column;gap:6px}
+.candidate{width:150px;min-width:150px}
+.inspector{display:block;width:100%;padding:22px 16px}
+.inspector h3{margin:20px 0 8px}
+.inspector>.intent{margin-top:16px}
+.timeline-section{padding:16px}
+.timeline-heading{align-items:start;flex-direction:column;gap:4px}
+.timeline{min-height:66px}
+.timeline button{min-width:86px}
+.legend{gap:10px}
+.legend #coverage{margin-left:0}
+footer{flex-direction:column;gap:6px}
+.selection-actions button{flex:1}
+.stepper{gap:0}
+.speech-heading{gap:8px}
+dialog{padding:22px}
+}
+
+@media(prefers-reduced-motion:no-preference){.viewer video{animation:reveal .24s ease-out}
+@keyframes reveal{from{clip-path:inset(0 0 4% 0)}
+to{clip-path:inset(0)}
+}
+}
+
+
+.inline-icon{width:13px;height:13px;margin-left:4px;vertical-align:-2px}
+button>svg{vertical-align:-3px}
+#trim-feedback:empty{display:none}
+#trim-feedback{margin-top:10px;color:var(--accent)}
+.trim-fields input[aria-invalid="true"]{border-color:var(--warning);outline-color:var(--warning)}
+
+.workspace{grid-template-columns:minmax(210px,265px) minmax(310px,1fr) minmax(230px,290px)}
+#beat-list,#library{max-height:62vh;overflow:auto}
+@media(min-width:831px){#beat-list,#library{contain:size;max-height:none;height:0}}
+#trim-fields .point{display:flex;flex-wrap:wrap;align-items:center;gap:6px} #trim-fields select{width:auto;margin:0;min-height:34px}
+.viewer{height:clamp(245px,49vh,530px);aspect-ratio:auto;color:white}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.viewer audio{width:90%}
+.beat-button.is-selected{background:#e5f3e8;color:#165638}.beat-button.is-selected[aria-current=true]{background:#cce9d4;box-shadow:inset 4px 0 #20804d}
+#library button{width:100%;text-align:left;overflow-wrap:anywhere}
+#library button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+#search{width:100%;margin:12px 0;padding:9px;border:1px solid var(--line);border-radius:6px}
+#path{overflow-wrap:anywhere}
+#used-ranges{margin-top:14px;padding:10px 12px;background:var(--tint);border-radius:7px} #used-ranges ul{padding-left:20px;margin:6px 0 0} #used-ranges button{padding:2px 4px;min-height:26px;text-align:left} .used-track{position:relative;height:8px;margin-top:9px;background:#cfdfd9;border-radius:4px;overflow:hidden} .used-track span{position:absolute;height:100%;background:var(--accent)}
+#trim-fields{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px} #trim-fields input{width:100px;padding:5px} #trim-fields label{display:flex;align-items:center;gap:6px} #trim-status{min-height:20px} #clip-length-box{margin-top:12px} #clip-length-box select{width:auto;margin:0 0 0 6px} #clip-limit{margin-top:5px} #clip-status:not(:empty){color:var(--warning)} #timing-summary{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;padding:9px 12px;background:var(--tint);border-radius:7px;font-variant-numeric:tabular-nums} #timing-summary strong{color:var(--accent)} #chosen{margin-top:12px;color:var(--accent)}
+.inspector h2{padding-bottom:10px}
+@media(max-width:830px){.workspace{grid-template-columns:210px 1fr}.inspector{grid-column:1/-1}#library{max-height:260px}}
+@media(max-width:560px){.workspace{display:block}#beat-list{max-height:210px}.topbar{padding:12px;gap:10px}main{padding:12px}}
+</style></head><body>
+<header class="topbar"><div class="brand">__EPISODE__选片台</div><span id="save-status" class="quiet" role="status"></span><div class="actions"><button id="export-choices" class="secondary">导出选片记录</button><button id="export" class="primary">导出剪辑表</button></div></header>
+<main><section class="project-head"><div><h1>按字幕选素材</h1><p>选择左侧段落，在素材库预览，然后点击「放到这段」。</p></div><div class="project-meta"><span>9:16</span><span id="progress"></span></div></section>
+<div class="workspace">
+<aside class="rundown"><div class="panel-heading"><h2>口播段落</h2></div><label class="filter-label" for="filter">筛选段落</label><select id="filter"><option value="all">全部段落</option><option value="pending">待选段落</option><option value="blank">无候选的待选段落</option></select><nav id="beat-list" aria-label="口播段落"></nav></aside>
+<section class="screen"><div class="speech-heading"><span id="beat-time" class="time"></span><div class="stepper"><button id="previous">上一段</button><button id="next">下一段</button></div></div><blockquote id="quote"></blockquote>
+<div id="timing-summary" aria-live="polite"><span>段落总时长 <strong id="timing-total"></strong></span><span>已填 <strong id="timing-filled"></strong></span><span>还需填 <strong id="timing-remaining"></strong></span></div>
+<div id="viewer" class="viewer"></div><div id="video-message" class="video-message" role="status"></div>
+<div class="candidate-detail"><div><strong id="name"></strong><p id="path"></p></div></div>
+<section id="used-ranges" hidden aria-label="当前素材的使用记录"><h3>已用区间</h3><div id="used-track" class="used-track" aria-hidden="true"></div><ul id="used-list"></ul></section>
+<div id="clip-length-box" hidden><label>本素材占用时长（秒） <input id="clip-length" type="number" min="0.001" step="0.001" aria-describedby="clip-limit clip-status"></label><select id="image-length-mode" aria-label="图片占用时长模式" hidden><option value="auto">自动</option><option value="manual">手动</option></select><p id="clip-limit" class="quiet"></p><p id="clip-status" class="quiet" role="status"></p></div>
+<section id="trim" hidden aria-label="素材取用范围">
+<div id="trim-fields">
+<div class="point"><label for="trim-in">素材入点（秒）</label><input id="trim-in" type="number" min="0" step="0.001"><select id="mode-in" aria-label="素材入点计算方式"><option value="manual">手动</option><option value="auto">自动</option></select></div>
+<div class="point"><label for="trim-out">素材出点（秒）</label><input id="trim-out" type="number" min="0" step="0.001" readonly><select id="mode-out" aria-label="素材出点计算方式"><option value="manual">手动</option><option value="auto" selected>自动</option></select></div>
+</div>
+<p id="segment-duration" class="quiet"></p><div class="selection-actions"><button id="mark-in" class="secondary">当前位置设为入点</button><button id="mark-out" class="secondary">当前位置设为出点</button><button id="play-trim" class="secondary">播放选中片段</button></div>
+<p id="trim-status" class="quiet" role="status"></p></section>
+<div class="selection-actions"><button id="assign" class="primary">放到这段</button><button id="host" class="secondary">保留人物</button><button id="pending">设为待选</button></div><p id="chosen" role="status"></p><ol id="sequence"></ol></section>
+<aside class="inspector"><h2>素材库</h2><button id="refresh-media" class="secondary">刷新素材库</button><input id="media-folder" type="file" webkitdirectory hidden><input id="search" aria-label="搜索素材" placeholder="搜索文件名"><div id="library"></div></aside>
+</div></main>
+<script id="data" type="application/json">__SELECTION_DATA__</script><script>
+const {rows, media, parts, folder} = JSON.parse(document.querySelector('#data').textContent);
+const el = id => document.getElementById(id);
+const storageKey = '__STORAGE_KEY__';
+let choices = {};
+const catalogKey = storageKey+'-catalog';
+const additional = new Map();
+try {
+    choices = JSON.parse(localStorage.getItem(storageKey) || 'null') || JSON.parse(document.querySelector('#data').textContent).default_choices || {};
+    for (const item of JSON.parse(localStorage.getItem(catalogKey) || '[]')) {
+        additional.set(item.path,item);
+        if (!media.some(file => file.path === item.path)) media.push(item);
+    }
+} catch {}
+const clipsAt = i => choices[i]?.clips ?? (choices[i]?.file != null ? [choices[i]] : []);
+for (const index of Object.keys(choices)) {
+    for (const clip of clipsAt(index)) {
+        if (clip.path) clip.file = media.findIndex(file => file.path === clip.path);
+    }
+}
+const previewURLs = new Map();
+function saveCatalog() {
+    try { localStorage.setItem(catalogKey,JSON.stringify([...additional.values()])); }
+    catch { el('save-status').textContent = '浏览器无法保存新增素材记录'; }
+}
+let segment = 0;
+let editing = clipsAt(0).length ? 0 : null;
+let viewed = clipsAt(0)[0]?.file ?? rows[0].candidates[0] ?? null;
+let player = null;
+let stopAt = null;
+function clockMs(clock) {
+    return clock.split(':').reduce((total, part) => total * 60 + Number(part), 0) * 1000;
+}
+const lengths = rows.map(row => {
+    const [start,end] = row.time.split('—').map(clockMs);
+    return Math.round(end - start);
+});
+const clipLength = (i, clip) => clip.ms ?? lengths[i];
+const totalLength = i => clipsAt(i).reduce((total,clip) => total+clipLength(i,clip),0);
+function fixedTrim(i, file, anchor, mode = 'in', duration = file.duration, length = lengths[i]) {
+    const anchorMs = Math.round(anchor * 1000);
+    let startMs = mode === 'out' ? anchorMs - length : anchorMs;
+    let endMs = startMs + length;
+    const durationMs = Math.round(duration * 1000);
+    if (!Number.isFinite(startMs) || !(length > 0) || !Number.isFinite(durationMs)) return null;
+    // Browser duration and ffprobe can differ by 1–2 ms at the last frame.
+    // Preserve the selected clip length while bringing a tiny edge overflow inside the file.
+    if (endMs > durationMs && endMs - durationMs <= 2) {
+        const shift = endMs - durationMs;
+        startMs -= shift;
+        endMs -= shift;
+    }
+    if (startMs < 0 || endMs > durationMs) return null;
+    return {start:startMs/1000,end:endMs/1000};
+}
+function savedTrim(i, file, choice) {
+    const length = clipLength(i,choice);
+    if (choice.mode === 'both' && Math.round(choice.end*1000)-Math.round(choice.start*1000) !== length) return null;
+    return fixedTrim(i,file,choice.mode === 'out' ? choice.end : choice.mode === 'auto' ? 0 : choice.start ?? 0,
+        choice.mode,file.duration,length);
+}
+const state = i => choices[i]?.host ? '保留人物' : clipsAt(i).length ? '已选素材' : '待选';
+const visible = i => el('filter').value === 'all' || (state(i) === '待选' && (el('filter').value !== 'blank' || !rows[i].candidates.length));
+function button(label, click) {
+    const node = document.createElement('button');
+    node.textContent = label;
+    node.onclick = click;
+    return node;
+}
+function switchTo(i) {
+    segment = i;
+    editing = clipsAt(i).length ? 0 : null;
+    viewed = clipsAt(i)[0]?.file ?? rows[i].candidates[0] ?? null;
+    render();
+    el('beat-list').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+}
+function renderList() {
+    el('progress').textContent = rows.filter((_, i) => state(i) === '待选').length + ' 段待选';
+    const list = el('beat-list');
+    const scroll = list.scrollTop;
+    list.replaceChildren();
+    rows.forEach((row,i) => {
+        if (!visible(i)) return;
+        const item = button('', () => switchTo(i));
+        item.className = 'beat-button';
+        item.classList.toggle('is-selected',state(i) === '已选素材');
+        item.setAttribute('aria-current', String(i === segment));
+        const top = document.createElement('span');
+        top.className = 'beat-top';
+        top.textContent = `${i+1} · ${row.time.split('—')[0]} · ${state(i)}`;
+        const quote = document.createElement('strong');
+        quote.textContent = row.text;
+        item.append(top,quote);
+        list.append(item);
+    });
+    list.scrollTop = scroll;
+}
+function renderLibrary() {
+    const row = rows[segment];
+    const query = el('search').value.trim().toLowerCase();
+    const library = el('library');
+    const scroll = library.scrollTop;
+    library.replaceChildren();
+    const ids = [...new Set([...row.candidates, ...media.keys()])];
+    for (const id of ids) {
+        const file = media[id];
+        if (!file.name.toLowerCase().includes(query)) continue;
+        const item = button(file.name + (row.candidates.includes(id) ? ' · 本段候选' : ''), () => {
+            editing = null;
+            viewed = id;
+            renderPreview();
+            renderLibrary();
+            renderUsage();
+        });
+        item.setAttribute('aria-pressed', String(id === viewed));
+        library.append(item);
+    }
+    if (!library.children.length) library.textContent = '没有匹配的素材';
+    library.scrollTop = scroll;
+}
+function renderPreview() {
+    const row = rows[segment];
+    const file = media[viewed];
+    const viewer = el('viewer');
+    player?.pause();
+    player = null;
+    stopAt = null;
+    viewer.replaceChildren();
+    el('trim').hidden = !file || file.type === 'img';
+    const saved = clipsAt(segment)[editing];
+    const available = availableLength();
+    const imageMode = el('image-length-mode');
+    imageMode.hidden = file?.type !== 'img';
+    imageMode.value = saved?.lengthMode ?? (saved && clipLength(segment,saved) < available ? 'manual' : 'auto');
+    el('clip-length-box').hidden = !file;
+    const useMaximum = !saved || (file?.type === 'img' && imageMode.value === 'auto');
+    el('clip-length').max = (available/1000).toFixed(3);
+    el('clip-length').value = ((useMaximum ? available : clipLength(segment,saved))/1000).toFixed(3);
+    el('clip-limit').textContent = '这条素材可占用的时长最多为 '+(available/1000).toFixed(3)+' 秒。';
+    updateLengthStatus();
+    el('assign').textContent = saved ? '保存此素材' : clipsAt(segment).length ? '追加到这段' : '放到这段';
+    el('mode-in').value = ['out','auto'].includes(saved?.mode) ? 'auto' : 'manual';
+    el('mode-out').value = ['out','both'].includes(saved?.mode) ? 'manual' : 'auto';
+    el('trim-in').value = saved?.start ?? 0;
+    el('trim-out').value = saved?.end ?? (Number(el('clip-length').value)).toFixed(3);
+    syncTrimMode();
+    el('segment-duration').textContent = '本段时长 '+(lengths[segment]/1000).toFixed(3)+' 秒';
+    el('trim-status').textContent = '';
+    el('video-message').textContent = file?.info || '';
+    el('name').textContent = file?.name || '';
+    el('path').textContent = file?.path || '';
+    el('assign').disabled = !file;
+    if (!file) {
+        viewer.textContent = '从右侧选择素材预览';
+        return;
+    }
+    const preview = document.createElement(file.type);
+    if (file.type === 'img') preview.alt = file.name;
+    else {
+        preview.controls = true;
+        preview.preload = 'metadata';
+        player = preview;
+        preview.ontimeupdate = () => {
+            if (stopAt !== null && preview.currentTime >= stopAt) {
+                preview.pause();
+                stopAt = null;
+            }
+        };
+        if (file.type === 'video') preview.playsInline = true;
+    }
+    preview.onerror = () => { el('video-message').textContent = '浏览器无法预览此文件，请在 Finder 打开核对。'; };
+    preview.src = previewURLs.get(file.path) || file.url;
+    viewer.append(preview);
+    if (player) {
+        readTrim();
+        preview.onloadedmetadata = () => {
+            if (!Number.isFinite(file.duration) && Number.isFinite(preview.duration)) {
+                file.duration = preview.duration;
+                file.info = preview.duration.toFixed(2)+' 秒';
+                el('video-message').textContent = file.info;
+                if (additional.has(file.path)) saveCatalog();
+            }
+            readTrim();
+            renderUsage();
+        };
+    }
+}
+function renderUsage() {
+    const file = media[viewed];
+    el('used-ranges').hidden = !file;
+    const track = el('used-track');
+    const list = el('used-list');
+    track.replaceChildren();
+    list.replaceChildren();
+    if (!file) return;
+    track.hidden = !file.duration;
+    rows.forEach((row,i) => clipsAt(i).forEach((choice, index) => {
+        if (choice.file !== viewed) return;
+        const trim = file.type === 'img' ? null : savedTrim(i,file,choice);
+        if (trim && file.duration) {
+            const mark = document.createElement('span');
+            mark.style.left = (trim.start/file.duration*100)+'%';
+            mark.style.width = ((trim.end-trim.start)/file.duration*100)+'%';
+            track.append(mark);
+        }
+        const range = trim ? `${trim.start.toFixed(3)}–${trim.end.toFixed(3)} 秒` : file.type === 'img' ? '整张图片' : '取用区间待调整';
+        const item = document.createElement('li');
+        const label = `${range} · 第 ${i+1} 段${i === segment ? '（当前段）' : ''} · ${row.text}`;
+        item.append(button(label, () => {
+            if (!visible(i)) el('filter').value = 'all';
+            switchTo(i);
+            editClip(index);
+        }));
+        list.append(item);
+    }));
+    if (!list.children.length) {
+        const item = document.createElement('li');
+        item.textContent = '这条素材尚未使用';
+        list.append(item);
+    }
+}
+function editClip(index) {
+    editing = index;
+    viewed = clipsAt(segment)[index].file;
+    renderPreview();
+    renderLibrary();
+    renderDecision();
+    renderUsage();
+}
+function renderDecision() {
+    const clips = clipsAt(segment);
+    const total = lengths[segment];
+    const filled = choices[segment]?.host ? total : totalLength(segment);
+    const remaining = total-filled;
+    const timeLabel = ms => (ms/1000).toFixed(3)+' 秒';
+    el('timing-total').textContent = timeLabel(total);
+    el('timing-filled').textContent = timeLabel(filled)+(choices[segment]?.host ? '（保留人物）' : '');
+    el('timing-remaining').textContent = timeLabel(remaining);
+    el('chosen').textContent = clips.length
+        ? `已选 ${clips.length} 个素材 · 剩余 ${(remaining/1000).toFixed(3)} 秒`
+        : state(segment);
+    const list = el('sequence');
+    list.replaceChildren();
+    clips.forEach((clip,index) => {
+        const file = media[clip.file];
+        const item = document.createElement('li');
+        const edit = button(`${file?.name ?? '找不到素材'} · ${(clipLength(segment,clip)/1000).toFixed(3)} 秒`, () => editClip(index));
+        edit.setAttribute('aria-current',String(editing === index));
+        item.append(edit);
+        for (const [label,shift] of [['上移',-1],['下移',1]]) {
+            const move = button(label, () => {
+                const next = [...clips];
+                [next[index],next[index+shift]] = [next[index+shift],next[index]];
+                record({clips:next});
+                editClip(index+shift);
+            });
+            move.disabled = !clips[index+shift];
+            item.append(move);
+        }
+        item.append(button('移除', () => {
+            const next = clips.filter((_,j) => j !== index);
+            editing = null;
+            record(next.length ? {clips:next} : null);
+            renderPreview();
+        }));
+        list.append(item);
+    });
+}
+function render() {
+    el('beat-time').textContent = rows[segment].time;
+    el('quote').textContent = rows[segment].text;
+    el('previous').disabled = segment === 0;
+    el('next').disabled = segment === rows.length-1;
+    renderList();
+    renderLibrary();
+    renderPreview();
+    renderDecision();
+    renderUsage();
+}
+function record(value) {
+    if (value) choices[segment] = value;
+    else delete choices[segment];
+    try {
+        localStorage.setItem(storageKey, JSON.stringify(choices));
+        el('save-status').textContent = '已自动保存';
+    } catch {
+        el('save-status').textContent = '此浏览器无法自动保存，请及时导出';
+    }
+    renderList();
+    renderDecision();
+    renderUsage();
+}
+el('filter').onchange = () => {
+    const first = rows.findIndex((_, i) => visible(i));
+    if (!visible(segment) && first >= 0) switchTo(first);
+    else renderList();
+};
+el('search').oninput = renderLibrary;
+el('previous').onclick = () => switchTo(segment-1);
+el('next').onclick = () => switchTo(segment+1);
+function trimMode() {
+    const manualIn = el('mode-in').value === 'manual';
+    const manualOut = el('mode-out').value === 'manual';
+    return manualIn ? (manualOut ? 'both' : 'in') : (manualOut ? 'out' : 'auto');
+}
+function syncTrimMode() {
+    for (const point of ['in','out']) {
+        const manual = el('mode-'+point).value === 'manual';
+        el('trim-'+point).readOnly = !manual;
+        el('mark-'+point).hidden = !manual;
+    }
+}
+function readTrim() {
+    if (!media[viewed]) return null;
+    const mode = trimMode();
+    const start = el('trim-in'), end = el('trim-out');
+    const status = el('trim-status');
+    const duration = media[viewed].duration;
+    const length = Math.round(el('clip-length').valueAsNumber*1000);
+    if (!(length > 0)) return null;
+    const byEnd = mode === 'out';
+    const input = byEnd ? end : start;
+    const anchor = mode === 'auto' ? 0 : input.valueAsNumber;
+    if (mode === 'auto') start.value = '0.000';
+    if (mode !== 'both') {
+        const oppositeMs = Math.round(anchor*1000) + (byEnd ? -length : length);
+        (byEnd ? start : end).value = Number.isFinite(oppositeMs) ? (oppositeMs/1000).toFixed(3) : '';
+    }
+    status.textContent = mode === 'auto' ? '两端自动时，从素材开头取用。' : '';
+    const manualPoints = [start,end].filter(point => !point.readOnly);
+    if (manualPoints.some(point => !point.validity.valid || !Number.isFinite(point.valueAsNumber))) {
+        status.textContent = '请输入有效的手动定点，精确到毫秒。';
+        return null;
+    }
+    if (mode === 'both' && Math.round(end.valueAsNumber*1000)-Math.round(anchor*1000) !== length) {
+        status.textContent = '两端手动时，出点减入点必须等于 '+(length/1000).toFixed(3)+' 秒。';
+        return null;
+    }
+    const trim = fixedTrim(segment,media[viewed],anchor,mode,duration,length);
+    if (!trim) {
+        const latest = Math.round(duration*1000)-length;
+        if (latest < 0 || !Number.isFinite(latest)) status.textContent = '当前素材无法覆盖整段，请换一条素材。';
+        else if (byEnd) status.textContent = '出点可设为 '+(length/1000).toFixed(3)+' 至 '+(Math.round(duration*1000)/1000).toFixed(3)+' 秒。';
+        else status.textContent = '素材超出可用范围。入点最晚可设为 '+(latest/1000).toFixed(3)+' 秒。';
+    }
+    return trim;
+}
+for (const point of ['in','out']) {
+    el('mark-'+point).onclick = () => {
+        if (!player || player.readyState < 1) {
+            el('trim-status').textContent = '请等素材加载后再设点。';
+            return;
+        }
+        el('trim-'+point).value = player.currentTime.toFixed(3);
+        readTrim();
+    };
+    el('mode-'+point).onchange = () => {
+        syncTrimMode();
+        readTrim();
+    };
+    el('trim-'+point).oninput = readTrim;
+}
+el('play-trim').onclick = () => {
+    const trim = readTrim();
+    if (!trim || !player) return;
+    const preview = player;
+    preview.currentTime = trim.start;
+    stopAt = trim.end;
+    preview.play().catch(() => {
+        if (player === preview) el('trim-status').textContent = '无法播放此素材，请确认文件可以预览。';
+    });
+};
+function availableLength() {
+    const prior = clipsAt(segment)[editing];
+    return Math.max(0,lengths[segment]-totalLength(segment)+(prior ? clipLength(segment,prior) : 0));
+}
+function updateLengthStatus() {
+    const available = availableLength();
+    const input = el('clip-length');
+    const ms = Math.round(input.valueAsNumber*1000);
+    const text = !available ? '本段时长已用完。请缩短已有素材后再追加。'
+        : ms > available ? '当前时长超过可用上限。'
+        : !input.validity.valid || !(ms > 0) ? '请输入大于零的时长，精确到毫秒。' : '';
+    el('clip-status').textContent = text;
+    return !text;
+}
+el('clip-length').oninput = () => {
+    if (media[viewed]?.type === 'img') el('image-length-mode').value = 'manual';
+    updateLengthStatus();
+    readTrim();
+};
+el('image-length-mode').onchange = () => {
+    if (el('image-length-mode').value === 'auto') el('clip-length').value = (availableLength()/1000).toFixed(3);
+    updateLengthStatus();
+};
+el('assign').onclick = () => {
+    if (!media[viewed]) return;
+    const clips = [...clipsAt(segment)];
+    if (!updateLengthStatus()) return;
+    const ms = Math.round(el('clip-length').valueAsNumber*1000);
+    const trim = readTrim();
+    if (!trim) return;
+    const clip = {file:viewed,path:media[viewed].path,mode:trimMode(),ms,...trim};
+    if (media[viewed].type === 'img') clip.lengthMode = el('image-length-mode').value;
+    const index = editing ?? clips.length;
+    clips[index] = clip;
+    record({clips});
+    editClip(index);
+};
+el('host').onclick = () => { editing = null; record({host:true}); renderPreview(); };
+el('pending').onclick = () => { editing = null; record(null); renderPreview(); };
+el('refresh-media').onclick = () => el('media-folder').click();
+el('media-folder').onchange = event => {
+    const files = Array.from(event.target.files);
+    event.target.value = '';
+    if (!files.length) return;
+    const expected = folder.split('/').at(-1);
+    if (files[0].webkitRelativePath.split('/')[0] !== expected) {
+        el('save-status').textContent = '请选择桌面「视频素材」里的「'+expected+'」文件夹';
+        return;
+    }
+    const types = {mp4:'video',mov:'video',m4v:'video',webm:'video',m4a:'audio',mp3:'audio',wav:'audio',jpeg:'img',jpg:'img',png:'img',webp:'img',gif:'img'};
+    let added = 0;
+    for (const file of files) {
+        const type = types[file.name.split('.').at(-1).toLowerCase()];
+        if (!type || file.name === 'jimeng-2026-12-16-9032.mp3') continue;
+        const path = folder+'/'+file.webkitRelativePath.split('/').slice(1).join('/');
+        const prior = previewURLs.get(path);
+        if (prior) URL.revokeObjectURL(prior);
+        previewURLs.set(path,URL.createObjectURL(file));
+        if (media.some(item => item.path === path)) continue;
+        const url = 'file://'+path.split('/').map(encodeURIComponent).join('/');
+        const item = {name:file.name,path,url,type,info:'',duration:null};
+        media.push(item);
+        additional.set(path,item);
+        added++;
+    }
+    saveCatalog();
+    renderLibrary();
+    el('save-status').textContent = added ? '新增 '+added+' 个素材' : '素材库已是最新';
+};
+const sheetKey = 'xl/worksheets/sheet1.xml';
+const encode = new TextEncoder();
+const decode = new TextDecoder();
+const from64 = value => Uint8Array.from(atob(value), char => char.charCodeAt(0));
+function crc32(bytes) {
+    let crc = -1;
+    for (const byte of bytes) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    return (crc ^ -1) >>> 0;
+}
+function zip(entries) {
+    const local = [], central = [];
+    let offset = 0, centralSize = 0;
+    for (const [name, bytes] of entries) {
+        const filename = encode.encode(name);
+        const checksum = crc32(bytes);
+        const head = new Uint8Array(30);
+        const entry = new Uint8Array(46);
+        const h = new DataView(head.buffer), c = new DataView(entry.buffer);
+        h.setUint32(0,0x04034b50,true);
+        h.setUint16(4,20,true);
+        h.setUint32(14,checksum,true);
+        h.setUint32(18,bytes.length,true);
+        h.setUint32(22,bytes.length,true);
+        h.setUint16(26,filename.length,true);
+        c.setUint32(0,0x02014b50,true);
+        c.setUint16(4,20,true);
+        c.setUint16(6,20,true);
+        c.setUint32(16,checksum,true);
+        c.setUint32(20,bytes.length,true);
+        c.setUint32(24,bytes.length,true);
+        c.setUint16(28,filename.length,true);
+        c.setUint32(42,offset,true);
+        local.push(head,filename,bytes);
+        central.push(entry,filename);
+        offset += head.length + filename.length + bytes.length;
+        centralSize += entry.length + filename.length;
+    }
+    const end = new Uint8Array(22);
+    const e = new DataView(end.buffer);
+    e.setUint32(0,0x06054b50,true);
+    e.setUint16(8,entries.length,true);
+    e.setUint16(10,entries.length,true);
+    e.setUint32(12,centralSize,true);
+    e.setUint32(16,offset,true);
+    return [...local,...central,end];
+}
+function exportParts() {
+    const entries = Object.entries(parts).map(([name,data]) => [name,from64(data)]);
+    const sheet = entries.find(([name]) => name === sheetKey);
+    const doc = new DOMParser().parseFromString(decode.decode(sheet[1]), 'application/xml');
+    const ns = doc.documentElement.namespaceURI;
+    const cells = new Map(Array.from(doc.getElementsByTagNameNS(ns,'c'), cell => [cell.getAttribute('r'),cell]));
+    function set(address, value) {
+        const cell = cells.get(address);
+        cell.replaceChildren();
+        cell.removeAttribute('t');
+        if (!value) return;
+        cell.setAttribute('t','inlineStr');
+        const inline = doc.createElementNS(ns,'is');
+        const text = doc.createElementNS(ns,'t');
+        text.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
+        text.textContent = value;
+        inline.append(text);
+        cell.append(inline);
+    }
+    function setSeconds(address, value) {
+        set(address,null);
+        if (!Number.isFinite(value)) return;
+        const number = doc.createElementNS(ns,'v');
+        number.textContent = String(value);
+        cells.get(address).append(number);
+    }
+    const sheetData = doc.getElementsByTagNameNS(ns,'sheetData')[0];
+    const originalRows = [...sheetData.children];
+    let nextRow = 4;
+    function formatTime(ms) {
+        const h = Math.floor(ms/3600000);
+        const m = Math.floor(ms/60000)%60;
+        const s = Math.floor(ms/1000)%60;
+        return [h,m,s].map(n => String(n).padStart(2,'0')).join(':')+'.'+String(ms%1000).padStart(3,'0');
+    }
+    rows.forEach((row,i) => {
+        const original = originalRows[i+3];
+        const clips = clipsAt(i);
+        let timeline = Math.round(clockMs(row.time.split('—')[0]));
+        for (const [index,clip] of (clips.length ? clips : [null]).entries()) {
+            const n = nextRow++;
+            const line = index ? original.cloneNode(true) : original;
+            line.setAttribute('r',String(n));
+            for (const cell of line.children) {
+                const column = cell.getAttribute('r').replace(/\d+$/,'');
+                cell.setAttribute('r',column+n);
+                cells.set(column+n,cell);
+                if (index) set(column+n,null);
+            }
+            const file = media[clip?.file];
+            const trim = file && file.type !== 'img' ? savedTrim(i,file,clip) : null;
+            set('E'+n,file?.name);
+            set('F'+n,file?.path);
+            setSeconds('G'+n,trim?.start);
+            setSeconds('H'+n,trim?.end);
+            const note = cells.get('L'+n).textContent;
+            if (choices[i]?.host) set('L'+n,[note,'保留人物画面'].filter(Boolean).join('\n'));
+            if (clips.length > 1) {
+                const end = timeline+clipLength(i,clip);
+                set('A'+n,formatTime(timeline));
+                set('B'+n,formatTime(end));
+                timeline = end;
+                const label = `第 ${i+1} 段 · 素材 ${index+1}/${clips.length}`;
+                set('L'+n,[note,label].filter(Boolean).join('\n'));
+            }
+            sheetData.append(line);
+        }
+    });
+    doc.getElementsByTagNameNS(ns,'dimension')[0].setAttribute('ref','A1:L'+(nextRow-1));
+    sheet[1] = encode.encode(new XMLSerializer().serializeToString(doc));
+    return zip(entries);
+}
+el('export-choices').onclick = () => {
+    const blob = new Blob([JSON.stringify({episode:'__EPISODE__',folder,choices,media:media.map(m=>({name:m.name,path:m.path,duration:m.duration}))},null,2)],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a'); link.href=url; link.download='__EPISODE__-选片记录.json'; link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    el('save-status').textContent='选片记录已导出；不会受剪辑表校验影响';
+};
+el('export').onclick = () => {
+    const invalid = rows.findIndex((_,i) => {
+        const clips = clipsAt(i);
+        return clips.length && (totalLength(i) !== lengths[i] || clips.some(clip => {
+            const file = media[clip.file];
+            return !file || (file.type !== 'img' && !savedTrim(i,file,clip));
+        }));
+    });
+    if (invalid >= 0) {
+        el('filter').value = 'all';
+        switchTo(invalid);
+        el('save-status').textContent = '第 '+(invalid+1)+' 段的素材需有效且合计铺满本段时长';
+        return;
+    }
+    let result;
+    try { result = exportParts(); } catch (error) { el('save-status').textContent='导出失败：'+error.message; return; }
+    const url = URL.createObjectURL(new Blob(result, {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const link = document.createElement('a');
+    link.href=url;
+    link.download='__EPISODE__-选片结果.xlsx';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+};
+
+function alignLists() {
+    const desktop = matchMedia('(min-width:831px)').matches;
+    const bottom = el('assign').getBoundingClientRect().bottom;
+    for (const id of ['beat-list','library']) {
+        const list = el(id);
+        list.style.height = desktop ? Math.max(0,bottom-list.getBoundingClientRect().top)+'px' : '';
+    }
+}
+const layoutObserver = new ResizeObserver(alignLists);
+layoutObserver.observe(document.querySelector('.screen'));
+window.addEventListener('resize',alignLists);
+render();
+alignLists();
+</script></body></html>
